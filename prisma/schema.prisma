@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Stock {
+  id          Int       @id @default(autoincrement())
+  symbol      String    @unique
+  nsSymbol    String?
+  bsSymbol    String?
+  name        String
+  exchange    String    @default("NSE")
+  isin        String?   @unique
+  sector      String?
+  industry    String?
+  marketCap   Float?
+  faceValue   Float?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  history        StockHistory[]
+  watchlistItems WatchlistItem[]
+
+  @@index([sector])
+  @@index([exchange])
+}
+
+model StockHistory {
+  id        Int      @id @default(autoincrement())
+  stockId   Int
+  date      DateTime @db.Date
+  open      Float
+  high      Float
+  low       Float
+  close     Float
+  volume    BigInt
+  adjClose  Float?
+
+  stock     Stock    @relation(fields: [stockId], references: [id], onDelete: Cascade)
+
+  @@unique([stockId, date])
+  @@index([stockId, date])
+}
+
+model MarketIndex {
+  id            Int      @id @default(autoincrement())
+  symbol        String   @unique
+  name          String
+  exchange      String
+  lastPrice     Float
+  change        Float
+  changePercent Float
+  open          Float?
+  high          Float?
+  low           Float?
+  prevClose     Float?
+  updatedAt     DateTime @updatedAt
+}
+
+model Watchlist {
+  id        Int      @id @default(autoincrement())
+  name      String
+  userId    String   @default("default")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items     WatchlistItem[]
+
+  @@unique([name, userId])
+}
+
+model WatchlistItem {
+  id          Int      @id @default(autoincrement())
+  watchlistId Int
+  stockId     Int
+  addedAt     DateTime @default(now())
+
+  watchlist   Watchlist @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  stock       Stock     @relation(fields: [stockId], references: [id], onDelete: Cascade)
+
+  @@unique([watchlistId, stockId])
+}

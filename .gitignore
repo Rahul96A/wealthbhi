@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma
+
+# Claude Code project config (private)
+.claude/
+
+# Windows artifacts
+nul
